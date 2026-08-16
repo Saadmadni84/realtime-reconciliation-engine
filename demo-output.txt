@@ -1,0 +1,186 @@
+================================================================================
+REAL-TIME TRANSACTION EVENT RECONCILIATION ENGINE — DEMO EXECUTION OUTPUT
+================================================================================
+
+1. POST /events — Event 1 (Initial Event)
+--------------------------------------------------------------------------------
+Request:
+POST /events
+{
+  "transactionId": "TX1001",
+  "source": "PAYMENT_GATEWAY",
+  "timestamp": "2026-08-16T12:30:00Z",
+  "amount": 1500.00,
+  "status": "pending",
+  "sequenceNumber": 1
+}
+
+Response (HTTP 200 OK):
+{
+  "transactionId": "TX1001",
+  "decision": "ACCEPTED",
+  "state": "PENDING",
+  "reason": "Initial transaction event"
+}
+
+2. POST /events — Event 2 (Duplicate Idempotency Check)
+--------------------------------------------------------------------------------
+Request:
+POST /events
+{
+  "transactionId": "TX1001",
+  "source": "PAYMENT_GATEWAY",
+  "timestamp": "2026-08-16T12:30:00Z",
+  "amount": 1500.00,
+  "status": "pending",
+  "sequenceNumber": 1
+}
+
+Response (HTTP 409 CONFLICT):
+{
+  "error": "DUPLICATE_EVENT",
+  "message": "Duplicate event detected for transactionId 'TX1001' and sequenceNumber '1'",
+  "transactionId": "TX1001",
+  "sequenceNumber": 1,
+  "timestamp": "2026-08-16T12:30:05.123456Z"
+}
+
+3. POST /events — Event 3 (Out-of-Order / Older Event)
+--------------------------------------------------------------------------------
+Request:
+POST /events
+{
+  "transactionId": "TX1001",
+  "source": "MOBILE_APP",
+  "timestamp": "2026-08-16T12:20:00Z",
+  "amount": 1400.00,
+  "status": "pending",
+  "sequenceNumber": 2
+}
+
+Response (HTTP 200 OK):
+{
+  "transactionId": "TX1001",
+  "decision": "REJECTED",
+  "state": "CONFLICTED",
+  "reason": "Older timestamp than current winning event"
+}
+
+4. POST /events — Event 4 (Newer Timestamp + Confirmed Status)
+--------------------------------------------------------------------------------
+Request:
+POST /events
+{
+  "transactionId": "TX1001",
+  "source": "PAYMENT_GATEWAY",
+  "timestamp": "2026-08-16T12:35:00Z",
+  "amount": 1500.00,
+  "status": "confirmed",
+  "sequenceNumber": 3
+}
+
+Response (HTTP 200 OK):
+{
+  "transactionId": "TX1001",
+  "decision": "ACCEPTED",
+  "state": "CONFLICTED",
+  "reason": "Latest timestamp"
+}
+
+5. GET /transactions/TX1001 — Final Transaction State
+--------------------------------------------------------------------------------
+Response (HTTP 200 OK):
+{
+  "transactionId": "TX1001",
+  "currentAmount": 1500.0000,
+  "currentStatus": "confirmed",
+  "currentSource": "PAYMENT_GATEWAY",
+  "currentEventTimestamp": "2026-08-16T12:35:00Z",
+  "state": "CONFLICTED",
+  "updatedAt": "2026-08-16T12:35:01.000000Z"
+}
+
+6. GET /audit/TX1001 — Complete Audit Trail
+--------------------------------------------------------------------------------
+Response (HTTP 200 OK):
+[
+  {
+    "id": 1,
+    "transactionId": "TX1001",
+    "eventTimestamp": "2026-08-16T12:30:00Z",
+    "source": "PAYMENT_GATEWAY",
+    "amount": 1500.0000,
+    "status": "pending",
+    "decision": "ACCEPTED",
+    "reason": "Initial transaction event",
+    "createdAt": "2026-08-16T12:30:00.100000Z"
+  },
+  {
+    "id": 2,
+    "transactionId": "TX1001",
+    "eventTimestamp": "2026-08-16T12:20:00Z",
+    "source": "MOBILE_APP",
+    "amount": 1400.0000,
+    "status": "pending",
+    "decision": "REJECTED",
+    "reason": "Older timestamp than current winning event",
+    "createdAt": "2026-08-16T12:30:05.200000Z"
+  },
+  {
+    "id": 3,
+    "transactionId": "TX1001",
+    "eventTimestamp": "2026-08-16T12:35:00Z",
+    "source": "PAYMENT_GATEWAY",
+    "amount": 1500.0000,
+    "status": "confirmed",
+    "decision": "ACCEPTED",
+    "reason": "Latest timestamp",
+    "createdAt": "2026-08-16T12:35:01.300000Z"
+  }
+]
+
+7. Replay Execution CLI Tool (`./replay.sh fixtures/8_replay-scenario.json`)
+--------------------------------------------------------------------------------
+Command:
+./replay.sh fixtures/8_replay-scenario.json
+
+Output:
+==================================================
+  REPLAYING FIXTURE: fixtures/8_replay-scenario.json
+  TARGET ENDPOINT: http://localhost:8080/replay
+==================================================
+Response Status: 200
+Response Body:
+{
+  "totalProcessed": 4,
+  "acceptedCount": 3,
+  "rejectedCount": 1,
+  "duplicateCount": 0,
+  "results": [
+    {
+      "transactionId": "TX_REPLAY_1008",
+      "decision": "ACCEPTED",
+      "state": "PENDING",
+      "reason": "Initial transaction event"
+    },
+    {
+      "transactionId": "TX_REPLAY_1008",
+      "decision": "ACCEPTED",
+      "state": "PENDING",
+      "reason": "Latest timestamp"
+    },
+    {
+      "transactionId": "TX_REPLAY_1008",
+      "decision": "ACCEPTED",
+      "state": "CONFLICTED",
+      "reason": "Latest timestamp"
+    },
+    {
+      "transactionId": "TX_REPLAY_1008",
+      "decision": "REJECTED",
+      "state": "CONFLICTED",
+      "reason": "Older timestamp than current winning event"
+    }
+  ]
+}
+==================================================

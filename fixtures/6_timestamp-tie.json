@@ -1,0 +1,18 @@
+[
+  {
+    "transactionId": "TX_TIME_1006",
+    "source": "MOBILE_APP",
+    "timestamp": "2026-08-16T12:00:00Z",
+    "amount": 300.00,
+    "status": "confirmed",
+    "sequenceNumber": 1
+  },
+  {
+    "transactionId": "TX_TIME_1006",
+    "source": "PAYMENT_GATEWAY",
+    "timestamp": "2026-08-16T12:00:00Z",
+    "amount": 350.00,
+    "status": "confirmed",
+    "sequenceNumber": 2
+  }
+]

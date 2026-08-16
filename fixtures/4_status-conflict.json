@@ -1,0 +1,18 @@
+[
+  {
+    "transactionId": "TX_STAT_1004",
+    "source": "PARTNER_BANK",
+    "timestamp": "2026-08-16T12:00:00Z",
+    "amount": 2500.00,
+    "status": "pending",
+    "sequenceNumber": 1
+  },
+  {
+    "transactionId": "TX_STAT_1004",
+    "source": "PAYMENT_GATEWAY",
+    "timestamp": "2026-08-16T12:05:00Z",
+    "amount": 2500.00,
+    "status": "confirmed",
+    "sequenceNumber": 2
+  }
+]

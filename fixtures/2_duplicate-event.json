@@ -1,0 +1,18 @@
+[
+  {
+    "transactionId": "TX_DUP_1002",
+    "source": "PAYMENT_GATEWAY",
+    "timestamp": "2026-08-16T12:00:00Z",
+    "amount": 1000.00,
+    "status": "pending",
+    "sequenceNumber": 1
+  },
+  {
+    "transactionId": "TX_DUP_1002",
+    "source": "PAYMENT_GATEWAY",
+    "timestamp": "2026-08-16T12:00:00Z",
+    "amount": 1000.00,
+    "status": "pending",
+    "sequenceNumber": 1
+  }
+]

@@ -1,0 +1,17 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/reconciliation_db
+    username: ${SPRING_DATASOURCE_USERNAME:saadmadni}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+reconciliation:
+  source-reliability:
+    PAYMENT_GATEWAY: 100
+    PARTNER_BANK: 80
+    MOBILE_APP: 60

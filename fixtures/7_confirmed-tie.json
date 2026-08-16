@@ -1,0 +1,18 @@
+[
+  {
+    "transactionId": "TX_CONF_1007",
+    "source": "PAYMENT_GATEWAY",
+    "timestamp": "2026-08-16T12:00:00Z",
+    "amount": 400.00,
+    "status": "pending",
+    "sequenceNumber": 1
+  },
+  {
+    "transactionId": "TX_CONF_1007",
+    "source": "PAYMENT_GATEWAY",
+    "timestamp": "2026-08-16T12:00:00Z",
+    "amount": 400.00,
+    "status": "confirmed",
+    "sequenceNumber": 2
+  }
+]
